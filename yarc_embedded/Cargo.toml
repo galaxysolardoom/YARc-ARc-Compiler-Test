@@ -1,0 +1,31 @@
+[package]
+name = "yarc_embedded"
+version = "1.0.0"
+edition = "2021"
+authors = ["tekifuto · DYNKV Studio <contact@dynkv.com>"]
+description = "100% #![no_std] zero-heap, zero-allocator Rust firmware module for TPe'S (Zephyr RTOS v3.7 / Cortex-M / ESP32-S3 / nRF52840 / SPW-01 Накитник / TeKi-Futorist Boots)"
+license = "Proprietary"
+
+[lib]
+name = "yarc_embedded"
+path = "src/lib.rs"
+crate-type = ["rlib", "staticlib", "cdylib"]
+doctest = false
+
+[features]
+default = []
+# Enable when linking into an external Rust #![no_std] binary that already defines #[panic_handler].
+external-panic = []
+
+[dependencies]
+# 100% Zero-Dependency, Zero-Heap, Zero-Alloc Sovereign Firmware Core
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
