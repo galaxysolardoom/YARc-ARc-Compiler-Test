@@ -1,0 +1,54 @@
+DYNKV Studio Source-Available Non-Commercial Evaluation License v1.0
+(All Rights Reserved · Strict No-AI-Training & EU CDSM Art. 4(3) TDM Opt-Out)
+
+Copyright (c) 2026 tekifuto · DYNKV Studio (Helsinki, Finland).
+All Rights Reserved.
+
+Official Domain: https://dynkv.com
+Official Contact: contact@dynkv.com
+
+1. PERMITTED NON-COMMERCIAL EVALUATION USE
+DYNKV Studio grants individual human developers, security auditors, and academic
+researchers a limited, revocable, non-exclusive, non-transferable license to
+view, compile, and run the source code in this repository ("Software") locally
+solely for non-commercial technical evaluation, benchmarking, and interoperability
+assessment.
+
+2. RESTRICTIONS (NO COMMERCIAL USE OR REDISTRIBUTION)
+Without a separate signed written commercial license agreement from DYNKV Studio,
+you may NOT:
+(a) Use the Software, in whole or in part, in any commercial product, SaaS,
+    production deployment, paid service, or revenue-generating workflow;
+(b) Redistribute, sublicense, sell, lease, or publish modified or unmodified
+    copies of the Software or derivative works based on it;
+(c) Remove or obscure any copyright, trademark, or proprietary attribution notices.
+
+3. EXPLICIT RESERVATION OF RIGHTS AGAINST AI TRAINING & TEXT/DATA MINING (TDM)
+Pursuant to Article 4(3) of Directive (EU) 2019/790 on Copyright and Related
+Rights in the Digital Single Market (CDSM Directive) and applicable international
+copyright treaties (including the Berne Convention), DYNKV Studio expressly
+reserves all rights regarding text and data mining (TDM).
+
+Automated scraping, crawling, dataset inclusion, pretraining, fine-tuning,
+distillation, reinforcement learning, benchmark harvesting, or evaluation by
+any artificial intelligence or machine learning system, crawler, or organization
+— including without limitation Anthropic (Claude / ClaudeBot / Claude-Web /
+Claude Code), OpenAI (GPTBot / ChatGPT-User), Google-Extended, PerplexityBot,
+ByteDance (Bytespider), Common Crawl (CCBot), Meta, or any other autonomous
+agent or commercial AI vendor — is strictly prohibited without prior explicit
+written authorization from DYNKV Studio.
+
+4. SEPARATE PROPRIETARY ENGINES & THIRD-PARTY ASSETS
+Closed-source verification engines, hardware architectures, and future patent
+filings of DYNKV Studio remain separate proprietary intellectual property and
+no rights or patent licenses are granted hereunder. Third-party font files under
+`prototype/fonts/` remain governed by their own accompanying notice.
+
+5. COMMERCIAL LICENSING & CONTROLLED PILOTS
+Enterprise evaluations, pilot presentations, and commercial licensing inquiries
+are conducted under Mutual NDA via contact@dynkv.com.
+
+6. NO WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL DYNKV STUDIO BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY ARISING FROM USE OF THE SOFTWARE.

@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ЯАRc / YAARc™ STUDIO v3.0 — Сакрален Език, Zero-Copy Мост & AI↔AI Синапс</title>
+    <style>
+        @font-face {
+            font-family: 'Neue Glagolitic';
+            src: url('./fonts/Neue_Glagolitic_Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Neue Glagolitic';
+            src: url('./fonts/Neue_Glagolitic_Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-deep: #070913;
+            --bg-panel: #0d1224;
+            --bg-card: #141c38;
+            --border-glow: #1e2d5a;
+            --gold-sacred: #f5c542;
+            --cyan-neon: #00f0ff;
+            --violet-cyber: #c026ff;
+            --emerald-truth: #00ffa3;
+            --coral-alert: #ff4772;
+            --text-main: #e2e8f0;
+            --text-dim: #798aa8;
+            --font-display: 'Neue Glagolitic', 'Segoe UI', system-ui, sans-serif;
+            --font-glyph: 'Segoe UI Historic', 'Segoe UI Symbol', sans-serif;
+            --font-mono: 'Consolas', 'Courier New', monospace;
+            --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 58px;
+            background: linear-gradient(90deg, #090d1e, #151438, #090d1e);
+            border-bottom: 1px solid var(--border-glow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+            z-index: 100;
+            gap: 10px;
+        }
+
+        .brand-box { display: flex; align-items: center; gap: 11px; }
+        .brand-glyph {
+            font-size: 27px;
+            color: var(--gold-sacred);
+            text-shadow: 0 0 14px rgba(245, 197, 66, 0.75);
+            font-family: var(--font-glyph);
+        }
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #fff;
+        }
+        .brand-title span { color: var(--cyan-neon); }
+        .brand-title em { color: var(--violet-cyber); font-style: normal; }
+        .brand-sub { font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.5px; }
+
+        .status-pills { display: flex; align-items: center; gap: 8px; }
+        .wasm-pill {
+            display: flex; align-items: center; gap: 6px;
+            padding: 5px 10px; border-radius: 999px;
+            font-family: var(--font-mono); font-size: 10.5px;
+            border: 1px solid rgba(0, 255, 163, 0.45);
+            background: rgba(0, 255, 163, 0.08);
+            color: var(--emerald-truth);
+            transition: all 0.25s ease;
+        }
+        .wasm-pill.fail-closed {
+            border-color: rgba(255, 71, 114, 0.85);
+            background: rgba(255, 71, 114, 0.16);
+            color: var(--coral-alert);
+        }
+        .wasm-pill.bridge-pill {
+            border-color: rgba(192, 38, 255, 0.55);
+            background: rgba(192, 38, 255, 0.12);
+            color: #e49bff;
+            cursor: pointer;
+        }
+        .wasm-pill.bridge-pill:hover {
+            box-shadow: 0 0 12px rgba(192, 38, 255, 0.45);
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 7px; }
+        .btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            color: var(--text-main);
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 5px;
+            white-space: nowrap;
+        }
+        .btn:hover { border-color: var(--cyan-neon); box-shadow: 0 0 10px rgba(0, 240, 255, 0.3); color: #fff; }
+        .btn.btn-gold { border-color: var(--gold-sacred); color: var(--gold-sacred); }
+        .btn.btn-gold:hover { background: rgba(245, 197, 66, 0.15); }
+        .btn.btn-violet { border-color: var(--violet-cyber); color: #e49bff; }
+        .btn.btn-violet:hover { background: rgba(192, 38, 255, 0.2); box-shadow: 0 0 12px rgba(192, 38, 255, 0.5); }
+        .btn.btn-danger { border-color: rgba(255, 71, 114, 0.65); color: var(--coral-alert); }
+        .btn.btn-danger:hover { background: rgba(255, 71, 114, 0.15); }
+        .btn.btn-active { background: var(--cyan-neon); color: #070913; border-color: var(--cyan-neon); }
+
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 310px 1fr 395px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* LEFT PANE */
+        .left-pane {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-glow);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .panel-header {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-glow);
+            font-family: var(--font-display);
+            font-size: 12.5px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1px; color: var(--gold-sacred);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .draw-container {
+            padding: 12px; display: flex; flex-direction: column;
+            align-items: center; gap: 9px; border-bottom: 1px solid var(--border-glow);
+        }
+        .canvas-wrapper {
+            position: relative; width: 280px; height: 195px;
+            background: #090d1a; border: 2px dashed #202b4d;
+            border-radius: 12px; box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+            touch-action: none; overflow: hidden;
+        }
+        .canvas-wrapper.drawing { border-color: var(--cyan-neon); }
+        #drawCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+        .canvas-guide {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            pointer-events: none; color: rgba(255, 255, 255, 0.12);
+            display: flex; flex-direction: column; align-items: center; font-size: 10.5px; text-align: center;
+        }
+        .canvas-guide svg { width: 82px; height: 82px; stroke: rgba(245, 197, 66, 0.16); fill: none; }
+        .draw-controls { width: 100%; display: flex; gap: 8px; }
+        .draw-controls .btn { flex: 1; justify-content: center; }
+
+        .recognition-card {
+            background: var(--bg-card); border: 1px solid var(--border-glow);
+            border-radius: 8px; padding: 8px 11px; width: 100%;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .rec-left { display: flex; align-items: center; gap: 10px; }
+        .rec-glyph { font-size: 28px; color: var(--gold-sacred); line-height: 1; font-family: var(--font-glyph); }
+        .rec-info-title { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: #fff; }
+        .rec-info-role { font-size: 10.5px; color: var(--cyan-neon); }
+        .rec-accuracy { font-size: 10.5px; color: var(--emerald-truth); font-family: var(--font-mono); font-weight: bold; }
+
+        .palette-section {
+            flex: 1; padding: 10px 13px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 7px;
+        }
+        .palette-title {
+            font-family: var(--font-display); font-size: 10.5px;
+            text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-dim);
+        }
+        .glyph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .glyph-btn {
+            background: var(--bg-card); border: 1px solid var(--border-glow);
+            border-radius: 8px; padding: 7px 5px;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .glyph-btn:hover { border-color: var(--gold-sacred); background: rgba(245, 197, 66, 0.1); transform: translateY(-1px); }
+        .glyph-btn.synapse-btn {
+            grid-column: span 3;
+            flex-direction: row; justify-content: center; gap: 10px;
+            border-color: rgba(192, 38, 255, 0.65);
+            background: linear-gradient(90deg, rgba(192, 38, 255, 0.16), rgba(0, 240, 255, 0.12));
+            padding: 8px 10px;
+        }
+        .glyph-btn.synapse-btn:hover {
+            border-color: var(--violet-cyber);
+            box-shadow: 0 0 14px rgba(192, 38, 255, 0.45);
+        }
+        .glyph-btn .char { font-size: 21px; color: var(--gold-sacred); font-family: var(--font-glyph); }
+        .glyph-btn.synapse-btn .char { color: #e49bff; text-shadow: 0 0 10px rgba(192, 38, 255, 0.8); }
+        .glyph-btn .name { font-size: 10px; color: var(--text-main); font-weight: 600; }
+        .glyph-btn .code { font-size: 9px; color: var(--cyan-neon); font-family: var(--font-mono); }
+        .font-credit {
+            margin-top: auto; padding-top: 6px; font-size: 9px;
+            color: #4b5a7a; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* CENTER PANE */
+        .center-pane { position: relative; background: #080a14; overflow: hidden; display: flex; flex-direction: column; }
+        .graph-viewport {
+            flex: 1; position: relative;
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(28, 22, 62, 0.42) 0%, transparent 80%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 32px 32px, 32px 32px;
+            cursor: grab;
+        }
+        .graph-viewport:active { cursor: grabbing; }
+        #wireCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .nodes-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 20; }
+
+        .graph-node {
+            position: absolute; width: 215px;
+            background: rgba(13, 18, 36, 0.94);
+            border: 1.5px solid var(--border-glow);
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px); cursor: move;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .graph-node.synapse-node {
+            border-color: rgba(192, 38, 255, 0.75);
+            background: linear-gradient(180deg, rgba(30, 14, 54, 0.95), rgba(13, 18, 36, 0.95));
+            box-shadow: 0 0 20px rgba(192, 38, 255, 0.28);
+        }
+        .graph-node:hover { border-color: var(--cyan-neon); }
+        .graph-node.active-eval { border-color: var(--gold-sacred); box-shadow: 0 0 18px rgba(245, 197, 66, 0.4); }
+        .graph-node.synapse-node.active-eval { border-color: var(--violet-cyber); box-shadow: 0 0 22px rgba(192, 38, 255, 0.55); }
+        .graph-node.tvrdo-error { border-color: var(--coral-alert); box-shadow: 0 0 22px rgba(255, 71, 114, 0.65); }
+
+        .node-header {
+            padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03); border-radius: 9px 9px 0 0;
+        }
+        .node-tag { display: flex; align-items: center; gap: 7px; overflow: hidden; }
+        .node-glyph { font-size: 19px; color: var(--gold-sacred); font-family: var(--font-glyph); }
+        .synapse-node .node-glyph { color: #e49bff; }
+        .node-title {
+            font-family: var(--font-display); font-size: 11.5px; font-weight: 700; color: #fff;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .node-del { cursor: pointer; color: var(--text-dim); font-size: 13px; padding: 0 2px; }
+        .node-del:hover { color: var(--coral-alert); }
+
+        .node-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+        .node-field { display: flex; flex-direction: column; gap: 2px; }
+        .node-field label { color: var(--text-dim); font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .node-field label.tvrdo-lbl { color: var(--gold-sacred); }
+        .node-field label.syn-lbl { color: #e49bff; }
+        .node-input-val {
+            background: #090c1a; border: 1px solid #1a2544; color: var(--cyan-neon);
+            font-family: var(--font-mono); padding: 4px 6px; border-radius: 4px;
+            font-size: 10.5px; outline: none; width: 100%;
+            user-select: text; -webkit-user-select: text;
+        }
+        .node-input-val.tvrdo-input { color: var(--gold-sacred); border-color: rgba(245, 197, 66, 0.35); }
+        .node-input-val.syn-select { color: #e49bff; border-color: rgba(192, 38, 255, 0.5); }
+        .node-value-display {
+            background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.22);
+            padding: 5px 6px; border-radius: 6px; font-family: var(--font-mono);
+            font-size: 11px; color: var(--emerald-truth); text-align: center; font-weight: bold;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .node-value-display.blocked {
+            background: rgba(255, 71, 114, 0.12); border-color: rgba(255, 71, 114, 0.55); color: var(--coral-alert);
+        }
+
+        .ports-row { display: flex; justify-content: space-between; padding: 2px 0; }
+        .port {
+            width: 14px; height: 14px; background: #080a14;
+            border: 2px solid var(--text-dim); border-radius: 50%; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .port:hover { transform: scale(1.3); border-color: var(--gold-sacred); box-shadow: 0 0 10px var(--gold-sacred); }
+        .port-in { margin-left: -17px; border-color: var(--cyan-neon); }
+        .port-out { margin-right: -17px; border-color: var(--gold-sacred); }
+        .synapse-node .port-out { border-color: var(--violet-cyber); }
+
+        .fail-closed-banner {
+            position: absolute; top: 48px; left: 18px; right: 18px;
+            background: rgba(38, 10, 22, 0.94); border: 1.5px solid var(--coral-alert);
+            border-radius: 8px; padding: 9px 13px; color: #ffd1dc;
+            font-family: var(--font-mono); font-size: 11px; line-height: 1.4;
+            z-index: 60; display: none;
+        }
+        .fail-closed-banner.visible { display: block; }
+
+        /* RIGHT PANE */
+        .right-pane {
+            background: var(--bg-panel); border-left: 1px solid var(--border-glow);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .code-tabs { display: flex; border-bottom: 1px solid var(--border-glow); background: #090c1a; }
+        .code-tab {
+            flex: 1; padding: 9px 4px; text-align: center; font-size: 10.5px; font-weight: 600;
+            color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s;
+        }
+        .code-tab.active {
+            color: var(--gold-sacred); border-bottom-color: var(--gold-sacred); background: rgba(245, 197, 66, 0.06);
+        }
+        .code-editor-area {
+            flex: 1; padding: 11px 13px; overflow-y: auto; background: #060812;
+            font-family: var(--font-mono); font-size: 11px; line-height: 1.55;
+            color: #d1d5db; white-space: pre-wrap; border-bottom: 1px solid var(--border-glow);
+            user-select: text; -webkit-user-select: text;
+        }
+        .code-keyword { color: var(--gold-sacred); font-weight: bold; }
+        .code-synapse { color: #e49bff; font-weight: bold; }
+        .code-comment { color: #54627a; font-style: italic; }
+        .code-string { color: var(--emerald-truth); }
+
+        .console-area { height: 225px; display: flex; flex-direction: column; background: #090d1c; }
+        .console-header {
+            padding: 7px 13px; font-size: 10.5px; font-weight: bold; color: var(--text-dim);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: space-between;
+        }
+        .console-logs {
+            flex: 1; padding: 8px 13px; overflow-y: auto;
+            font-family: var(--font-mono); font-size: 10.5px; line-height: 1.48;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .log-entry { display: flex; gap: 6px; }
+        .log-time { color: #4b5563; }
+        .log-msg-info { color: var(--text-main); }
+        .log-msg-ok { color: var(--emerald-truth); }
+        .log-msg-pulse { color: var(--cyan-neon); }
+        .log-msg-sacred { color: var(--gold-sacred); }
+        .log-msg-syn { color: #e49bff; }
+        .log-msg-err { color: var(--coral-alert); font-weight: bold; }
+
+        .floating-toolbar {
+            position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+            background: rgba(13, 18, 36, 0.93); border: 1px solid var(--border-glow);
+            border-radius: 30px; padding: 7px 13px; display: flex; gap: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75); backdrop-filter: blur(10px); z-index: 50;
+        }
+        .touch-hint {
+            position: absolute; top: 11px; left: 18px;
+            background: rgba(13, 18, 36, 0.88); border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 8px; padding: 5px 11px; font-size: 10.5px; color: var(--cyan-neon);
+            pointer-events: none; backdrop-filter: blur(6px); z-index: 40;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .pulse-dot {
+            width: 8px; height: 8px; background: var(--emerald-truth);
+            border-radius: 50%; box-shadow: 0 0 8px var(--emerald-truth);
+            animation: pulseAnim 1.5s infinite;
+        }
+        @keyframes pulseAnim {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-box">
+            <div class="brand-glyph">ⰀⰟⰃ</div>
+            <div>
+                <div class="brand-title">ЯАRc / <span>YARc</span> <em>STUDIO</em> v3.0</div>
+                <div class="brand-sub">DYNKV Studio · Хелзинки · Tri-Script · yarc_core.wasm (64B/128B) · AI↔AI ArcSynapse</div>
+            </div>
+        </div>
+
+        <div class="status-pills">
+            <div class="wasm-pill" id="wasmStatusPill">
+                <span>⚙</span> <span id="wasmStatusText">Зареждане на yarc_core.wasm...</span>
+            </div>
+            <div class="wasm-pill bridge-pill" id="bridgeStatusPill" title="Кликни за проверка на yarc-bridge (:7777)">
+                <span>Ⱏ</span> <span id="bridgeStatusText">Bridge: проверка...</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn btn-violet" id="btnSendSynapse" title="Изпрати реален 128B AI↔AI пакет към yarc-bridge (:7777)">
+                <span>Ⱏ</span> Прати 128B AI Синапс
+            </button>
+            <button class="btn btn-gold" id="btnAudioToggle">
+                <span>🔊</span> 432Hz: <strong id="audioStatus">ВКЛ</strong>
+            </button>
+            <button class="btn" id="btnAutoPulse">
+                <span>⚡</span> Пулс (Ⰶ)
+            </button>
+            <button class="btn btn-active" id="btnRunGraph">
+                <span>▶</span> Изпълни
+            </button>
+        </div>
+    </header>
+
+    <div class="workspace">
+
+        <!-- LEFT: DRAWING & PALETTE -->
+        <div class="left-pane">
+            <div class="panel-header">
+                <span>Холст за Жестове</span>
+                <span style="font-size: 10px; font-family: var(--font-ui); color: var(--cyan-neon);">Тъч / Стилус</span>
+            </div>
+
+            <div class="draw-container">
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="drawCanvas" width="280" height="195"></canvas>
+                    <div class="canvas-guide" id="canvasGuide">
+                        <svg viewBox="0 0 100 100">
+                            <circle cx="50" cy="35" r="20" />
+                            <line x1="50" y1="55" x2="50" y2="85" />
+                            <line x1="35" y1="70" x2="65" y2="70" />
+                        </svg>
+                        <span>Нарисувай ЯАRc символ тук</span>
+                    </div>
+                </div>
+
+                <div class="draw-controls">
+                    <button class="btn" id="btnClearCanvas">Изчисти</button>
+                    <button class="btn btn-gold" id="btnSpawnDrawn">Въплъти в Нод</button>
+                </div>
+
+                <div class="recognition-card">
+                    <div class="rec-left">
+                        <div class="rec-glyph" id="recGlyph">Ⰰ</div>
+                        <div>
+                            <div class="rec-info-title" id="recTitle">Азъ / Ядро</div>
+                            <div class="rec-info-role" id="recRole">Root Source / Начало</div>
+                        </div>
+                    </div>
+                    <div class="rec-accuracy" id="recScore">98.6%</div>
+                </div>
+            </div>
+
+            <div class="palette-section">
+                <div class="palette-title">Свещена ЯАRc Палитра</div>
+                <div class="glyph-grid">
+                    <div class="glyph-btn synapse-btn" data-type="synapse">
+                        <div class="char">Ⱏ</div>
+                        <div>
+                            <div class="name">AI ↔ AI Синапс (128 B Zero-Copy)</div>
+                            <div class="code">Node_Alpha ══► Node_Beta / LM Studio / TPe'S</div>
+                        </div>
+                    </div>
+                    <div class="glyph-btn" data-type="az">
+                        <div class="char">Ⰰ</div>
+                        <div class="name">Ядро (Азъ)</div>
+                        <div class="code">Източник</div>
+                    </div>
+                    <div class="glyph-btn" data-type="vedi">
+                        <div class="char">Ⰲ</div>
+                        <div class="name">Веди + Ⱅ</div>
+                        <div class="code">SIMD Функ.</div>
+                    </div>
+                    <div class="glyph-btn" data-type="glagoli">
+                        <div class="char">Ⰳ</div>
+                        <div class="name">Глаголи</div>
+                        <div class="code">Изход IO</div>
+                    </div>
+                    <div class="glyph-btn" data-type="dobro">
+                        <div class="char">Ⰴ</div>
+                        <div class="name">Добро</div>
+                        <div class="code">Консенсус</div>
+                    </div>
+                    <div class="glyph-btn" data-type="zhivete">
+                        <div class="char">Ⰶ</div>
+                        <div class="name">Живете</div>
+                        <div class="code">Пулс 1Hz</div>
+                    </div>
+                    <div class="glyph-btn" data-type="mislite">
+                        <div class="char">Ⰿ</div>
+                        <div class="name">Мыслите</div>
+                        <div class="code">AI Анализ</div>
+                    </div>
+                </div>
+                <div class="font-credit">
+                    Display Font: Neue Glagolitic by Lada Sobchenko (HSE Art and Design School, CC)
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER: LIVE REACTIVE GRAPH -->
+        <div class="center-pane">
+            <div class="touch-hint">
+                <div class="pulse-dot"></div>
+                <span>Компилирано на живо от <strong>yarc_core.wasm (Rust Flat Register VM · 64B/128B)</strong></span>
+            </div>
+
+            <div class="fail-closed-banner" id="failClosedBanner"></div>
+
+            <div class="graph-viewport" id="graphViewport">
+                <canvas id="wireCanvas"></canvas>
+                <div class="nodes-container" id="nodesContainer"></div>
+            </div>
+
+            <div class="floating-toolbar">
+                <button class="btn btn-violet" id="btnPresetAiSwarm">Ⱏ AI Рояк Мост</button>
+                <button class="btn btn-gold" id="btnPresetSpw">⚡ SPW-01 Накитник</button>
+                <button class="btn btn-danger" id="btnPresetFailClosed">🛡 Тест Ⱅ Fail-Closed</button>
+                <button class="btn" id="btnPresetClassic">Ⰰ ПотокЖивот</button>
+                <button class="btn" id="btnResetGraph">Нулирай</button>
+            </div>
+        </div>
+
+        <!-- RIGHT: TRI-SCRIPT CODE, G-IR/2.0 & TELEMETRY -->
+        <div class="right-pane">
+            <div class="code-tabs">
+                <div class="code-tab active" id="tabSacred">ⰀⰂⰃ Глаголица</div>
+                <div class="code-tab" id="tabCyrillic">ЯАRc Кирилица</div>
+                <div class="code-tab" id="tabCanon">YARc ASCII</div>
+                <div class="code-tab" id="tabGir">G-IR/2.0</div>
+            </div>
+
+            <div class="code-editor-area" id="codeEditor"></div>
+
+            <div class="console-area">
+                <div class="console-header">
+                    <span>Телеметрия: yarc_core.wasm + yarc-bridge</span>
+                    <span style="color: var(--emerald-truth);" id="nodeCount">0 Възела</span>
+                </div>
+                <div class="console-logs" id="consoleLogs"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Offline Zero-CORS YARc v0.3 Wasm Bundle -->
+    <script src="./yarc_wasm_bundle.js"></script>
+    <script>
+        /* ==========================================================================
+           ЯАRc / YAARc™ STUDIO v3.0 — RUST WASM32 + LIVE AI↔AI yarc-bridge (:7777)
+           ========================================================================== */
+
+        const BRIDGE_URL = 'http://127.0.0.1:7777';
+
+        const AI_TARGETS = [
+            { id: 0x1C470002, hex: '0x1C470002', label: 'Node_Beta (Peer AI)' },
+            { id: 0x10CA0003, hex: '0x10CA0003', label: 'LM Studio (qwen3.8-27b)' },
+            { id: 0x70010004, hex: '0x70010004', label: 'Edge Worker (apertus-8b)' },
+            { id: 0x79E50005, hex: '0x79E50005', label: "TPe'S Edge NPU (SPW-01)" },
+            { id: 0xEF100006, hex: '0xEF100006', label: 'EfirioN Engine DSP' }
+        ];
+
+        class SacredAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.scale = [216, 243, 288, 324, 384, 432, 486, 576, 648];
+            }
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AC();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playFreq(freq = 432, duration = 0.35, type = 'sine') {
+                if (!this.enabled) return;
+                this.init();
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.11, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (_) {}
+            }
+            playChime(i = 5, d = 0.3, t = 'sine') { this.playFreq(this.scale[i % this.scale.length], d, t); }
+        }
+        const audio = new SacredAudioEngine();
+
+        const YarcWasm = {
+            instance: null,
+            ready: false,
+            frameBytes: 64,
+            synapseBytes: 128,
+            enc: new TextEncoder(),
+            dec: new TextDecoder('utf-8'),
+
+            async init() {
+                try {
+                    let bytes;
+                    if (window.YARC_WASM_B64) {
+                        const bin = atob(window.YARC_WASM_B64);
+                        bytes = new Uint8Array(bin.length);
+                        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    } else {
+                        const resp = await fetch('./yarc_core.wasm');
+                        bytes = new Uint8Array(await resp.arrayBuffer());
+                    }
+                    const { instance } = await WebAssembly.instantiate(bytes, {});
+                    this.instance = instance;
+                    this.frameBytes = instance.exports.yarc_frame_size();
+                    this.synapseBytes = instance.exports.yarc_synapse_size();
+                    this.ready = true;
+                    addLog(`Ядро yarc_core.wasm v0.3 заредено (ArcFrame=${this.frameBytes}B, ArcSynapse=${this.synapseBytes}B)!`, 'ok');
+                    return true;
+                } catch (e) {
+                    addLog('Грешка при зареждане на yarc_core.wasm: ' + e.message, 'err');
+                    return false;
+                }
+            },
+
+            evalSource(src) {
+                if (!this.ready) return { ok: false, error: 'yarc_core.wasm не е готов.' };
+                const ex = this.instance.exports;
+                const encoded = this.enc.encode(src);
+                const ptr = ex.yarc_alloc(encoded.length);
+                try {
+                    new Uint8Array(ex.memory.buffer, ptr, encoded.length).set(encoded);
+                    const outLen = ex.yarc_eval_utf8(ptr, encoded.length);
+                    const outPtr = ex.yarc_output_ptr();
+                    const json = this.dec.decode(new Uint8Array(ex.memory.buffer, outPtr, outLen));
+                    return JSON.parse(json);
+                } finally {
+                    ex.yarc_dealloc(ptr, encoded.length);
+                }
+            }
+        };
+
+        /* ==========================================================================
+           LIVE yarc-bridge HTTP GATEWAY (:7777)
+           ========================================================================== */
+        async function checkBridgeHealth(verbose = false) {
+            const pill = document.getElementById('bridgeStatusText');
+            try {
+                const resp = await fetch(`${BRIDGE_URL}/health`, { method: 'GET' });
+                const data = await resp.json();
+                const lm = data.nodes?.lm_studio?.online ? 'LM:ON' : 'LM:Standby';
+                const ich = data.nodes?.peer_node?.online ? 'Ихт:ON' : 'Ихт:Standby';
+                pill.textContent = `Bridge ON · ${lm} · ${ich}`;
+                if (verbose) addLog(`yarc-bridge ONLINE (:7777 / :7778) · Верифицирани 128B кадри: ${data.verified_frames}`, 'syn');
+                return true;
+            } catch (_) {
+                pill.textContent = 'Bridge: Офлайн (пусни START_YARC_BRIDGE.bat)';
+                if (verbose) addLog('yarc-bridge (:7777) не е стартиран. Кликни START_YARC_BRIDGE.bat за жив AI↔AI обмен.', 'info');
+                return false;
+            }
+        }
+
+        async function sendLiveSynapseToBridge() {
+            const synNode = nodes.find(n => n.type === 'synapse');
+            const receiverId = synNode ? synNode.receiverAi : 0x10CA0003;
+            const reg0 = Number.isFinite(lastFinalResult) ? lastFinalResult : 72.0;
+            const prompt = `ЯАRc модул ${currentModuleName}: изчислена стойност reg0=${reg0}, Ⱅ доказателства потвърдени. Дай кратък статус на резонанса.`;
+
+            addLog(`Ⱏ Изпращане на 128B ArcSynapse (0xA57E0001 ══► 0x${receiverId.toString(16).toUpperCase()}, reg0=${reg0})...`, 'syn');
+            try {
+                const resp = await fetch(`${BRIDGE_URL}/synapse`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sender_ai: 0xA57E0001,
+                        receiver_ai: receiverId,
+                        reg0,
+                        tvrdo_mask: 255,
+                        prompt
+                    })
+                });
+                const data = await resp.json();
+                if (data.ok) {
+                    audio.playFreq(data.harmonic_hz || 432, 0.4, 'sine');
+                    addLog(`✔ 128B ACK [${data.target_mode}] за ${data.bus_verify_ns} ns | Sig=${data.gematria_sig} | ${data.sender} ══► ${data.receiver}`, 'ok');
+                    addLog(`Ⱏ Отговор: ${data.ai_reply}`, 'syn');
+                    checkBridgeHealth(false);
+                } else {
+                    audio.playFreq(216, 0.45, 'sawtooth');
+                    addLog(`✖ FAIL-CLOSED от yarc-bridge: ${data.error}`, 'err');
+                }
+            } catch (_) {
+                addLog('yarc-bridge не отговаря на http://127.0.0.1:7777 — стартирай START_YARC_BRIDGE.bat и опитай пак!', 'err');
+            }
+        }
+
+        /* ==========================================================================
+           GESTURE DRAWING CANVAS
+           ========================================================================== */
+        const drawCanvas = document.getElementById('drawCanvas');
+        const drawCtx = drawCanvas.getContext('2d');
+        const canvasGuide = document.getElementById('canvasGuide');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        let isDrawing = false, strokePoints = [], allStrokes = [];
+
+        function setupCanvas() {
+            const rect = drawCanvas.getBoundingClientRect();
+            drawCanvas.width = rect.width * window.devicePixelRatio;
+            drawCanvas.height = rect.height * window.devicePixelRatio;
+            drawCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round';
+            drawCtx.lineWidth = 4; drawCtx.strokeStyle = '#f5c542';
+        }
+        setupCanvas();
+        window.addEventListener('resize', setupCanvas);
+
+        function getPos(e) {
+            const r = drawCanvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: cx - r.left, y: cy - r.top };
+        }
+        function startDraw(e) {
+            e.preventDefault(); audio.init(); isDrawing = true;
+            canvasWrapper.classList.add('drawing'); canvasGuide.style.display = 'none';
+            const p = getPos(e); strokePoints = [p]; allStrokes.push(strokePoints);
+            drawCtx.beginPath(); drawCtx.moveTo(p.x, p.y); audio.playChime(2, 0.14, 'triangle');
+        }
+        function moveDraw(e) {
+            if (!isDrawing) return; e.preventDefault();
+            const p = getPos(e); strokePoints.push(p); drawCtx.lineTo(p.x, p.y); drawCtx.stroke();
+        }
+        function endDraw() {
+            if (!isDrawing) return; isDrawing = false;
+            canvasWrapper.classList.remove('drawing'); classifyDrawing(); audio.playChime(5, 0.22, 'sine');
+        }
+        drawCanvas.addEventListener('mousedown', startDraw);
+        drawCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        drawCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        drawCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        document.getElementById('btnClearCanvas').addEventListener('click', () => {
+            drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            strokePoints = []; allStrokes = []; canvasGuide.style.display = 'flex';
+        });
+
+        let currentRecognized = { type: 'az', char: 'Ⰰ', name: 'Азъ / Ядро', role: 'Root Source / Начало', score: '98.6%' };
+        function classifyDrawing() {
+            if (!allStrokes.length) return;
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            allStrokes.forEach(st => st.forEach(p => {
+                if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+                if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+            }));
+            const w = maxX - minX, h = maxY - minY, aspect = w / (h || 1), ns = allStrokes.length;
+            let rec = { type: 'az', char: 'Ⰰ', name: 'Азъ / Ядро', role: 'Root Source / Начало', score: '97.8%' };
+            if (ns >= 3) rec = { type: 'synapse', char: 'Ⱏ', name: 'Синапс (AI↔AI)', role: '128B Zero-Copy Мост', score: '96.4%' };
+            else if (ns === 2 && aspect > 1.3) rec = { type: 'mislite', char: 'Ⰿ', name: 'Мыслите', role: 'AI Невронен Възел', score: '94.8%' };
+            else if (h > w * 1.3 && ns >= 2) rec = { type: 'glagoli', char: 'Ⰳ', name: 'Глаголи', role: 'Изход / Действие', score: '96.5%' };
+            else if (aspect >= 0.8 && aspect <= 1.3 && ns === 1) rec = { type: 'vedi', char: 'Ⰲ', name: 'Веди + Ⱅ', role: 'SIMD Функция', score: '95.1%' };
+            else rec = { type: 'dobro', char: 'Ⰴ', name: 'Добро', role: 'Консенсус / Предикат', score: '93.7%' };
+            currentRecognized = rec;
+            document.getElementById('recGlyph').textContent = rec.char;
+            document.getElementById('recTitle').textContent = rec.name;
+            document.getElementById('recRole').textContent = rec.role;
+            document.getElementById('recScore').textContent = rec.score;
+        }
+
+        /* ==========================================================================
+           REACTIVE VISUAL GRAPH ENGINE
+           ========================================================================== */
+        const nodesContainer = document.getElementById('nodesContainer');
+        const wireCanvas = document.getElementById('wireCanvas');
+        const wireCtx = wireCanvas.getContext('2d');
+        const graphViewport = document.getElementById('graphViewport');
+
+        function resizeWireCanvas() {
+            wireCanvas.width = graphViewport.clientWidth;
+            wireCanvas.height = graphViewport.clientHeight;
+        }
+        resizeWireCanvas();
+        window.addEventListener('resize', resizeWireCanvas);
+
+        let nodes = [], connections = [], nextNodeId = 1;
+        let currentModuleName = 'AI_Рояк_Мост';
+        let lastGirJson = '', lastCompileOk = true, lastFinalResult = 72.0;
+        let pendingWire = null;
+
+        function escapeAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        class GraphNode {
+            constructor(type, x, y, opts = {}) {
+                this.id = opts.id || ('node_' + nextNodeId++);
+                this.type = type;
+                this.x = x; this.y = y;
+                this.inputVal = opts.value !== undefined ? opts.value : (type === 'zhivete' ? 72 : 21);
+                this.outputVal = this.inputVal;
+                this.formula = opts.formula !== undefined ? opts.formula : (type === 'vedi' ? 'x * 1.05 + 2' : (type === 'synapse' ? 'x * 0.98 + 0.5' : 'x'));
+                this.tvrdo = opts.tvrdo !== undefined ? opts.tvrdo : (type === 'vedi' ? 'x > 0' : '');
+                this.condition = opts.condition !== undefined ? opts.condition : 'x > 45';
+                this.prompt = opts.prompt !== undefined ? opts.prompt : 'биометричен_резонанс';
+                this.senderAi = opts.senderAi || 0xA57E0001;
+                this.receiverAi = opts.receiverAi || 0x1C470002;
+                this.element = this.renderDOM();
+                this.attachEvents();
+            }
+
+            getGlyphInfo() {
+                const map = {
+                    az: { char: 'Ⰰ', in: false, out: true },
+                    zhivete: { char: 'Ⰶ', in: false, out: true },
+                    vedi: { char: 'Ⰲ', in: true, out: true },
+                    dobro: { char: 'Ⰴ', in: true, out: true },
+                    mislite: { char: 'Ⰿ', in: true, out: true },
+                    synapse: { char: 'Ⱏ', in: true, out: true },
+                    glagoli: { char: 'Ⰳ', in: true, out: false }
+                };
+                return map[this.type] || map.az;
+            }
+
+            renderDOM() {
+                const info = this.getGlyphInfo();
+                const div = document.createElement('div');
+                div.className = 'graph-node' + (this.type === 'synapse' ? ' synapse-node' : '');
+                div.id = this.id;
+                div.style.left = this.x + 'px';
+                div.style.top = this.y + 'px';
+
+                let fields = '';
+                if (this.type === 'az' || this.type === 'zhivete') {
+                    fields = `<div class="node-field"><label>Стойност</label><input type="number" step="any" class="node-input-val val-input" value="${this.inputVal}"></div>`;
+                } else if (this.type === 'vedi') {
+                    fields = `
+                        <div class="node-field"><label>SIMD Формула (Ⰲ Веди)</label><input type="text" class="node-input-val formula-input" value="${escapeAttr(this.formula)}"></div>
+                        <div class="node-field"><label class="tvrdo-lbl">Формален Гард (Ⱅ Тврьдо)</label><input type="text" class="node-input-val tvrdo-input" value="${escapeAttr(this.tvrdo)}"></div>`;
+                } else if (this.type === 'synapse') {
+                    const optsHtml = AI_TARGETS.map(t => `<option value="${t.id}" ${t.id === this.receiverAi ? 'selected' : ''}>${t.label}</option>`).join('');
+                    fields = `
+                        <div class="node-field"><label class="syn-lbl">Целеви AI (128B ArcSynapse)</label><select class="node-input-val syn-select">${optsHtml}</select></div>
+                        <div class="node-field"><label>Трансформация по моста</label><input type="text" class="node-input-val formula-input" value="${escapeAttr(this.formula)}"></div>`;
+                } else if (this.type === 'dobro') {
+                    fields = `<div class="node-field"><label>Условие (Ⰴ Добро)</label><input type="text" class="node-input-val cond-input" value="${escapeAttr(this.condition)}"></div>`;
+                } else if (this.type === 'mislite') {
+                    fields = `<div class="node-field"><label>AI Контекст (Ⰿ Мыслите)</label><input type="text" class="node-input-val prompt-input" value="${escapeAttr(this.prompt)}"></div>`;
+                }
+
+                div.innerHTML = `
+                    <div class="node-header">
+                        <div class="node-tag"><span class="node-glyph">${info.char}</span><span class="node-title" title="${this.id}">${this.id}</span></div>
+                        <span class="node-del" title="Премахни">✕</span>
+                    </div>
+                    <div class="node-body">
+                        ${fields}
+                        <div class="node-value-display">${this.outputVal}</div>
+                        <div class="ports-row">
+                            ${info.in ? `<div class="port port-in" title="Вход"></div>` : `<div></div>`}
+                            ${info.out ? `<div class="port port-out" title="Изход"></div>` : `<div></div>`}
+                        </div>
+                    </div>`;
+                nodesContainer.appendChild(div);
+                return div;
+            }
+
+            attachEvents() {
+                this.element.querySelector('.node-del').addEventListener('click', e => { e.stopPropagation(); removeNode(this.id); });
+                const bind = (sel, fn) => { const el = this.element.querySelector(sel); if (el) el.addEventListener('input', fn); };
+                bind('.val-input', e => { const v = parseFloat(e.target.value); this.inputVal = Number.isFinite(v) ? v : 0; evaluateGraph(); });
+                bind('.formula-input', e => { this.formula = e.target.value; evaluateGraph(); });
+                bind('.tvrdo-input', e => { this.tvrdo = e.target.value; evaluateGraph(); });
+                bind('.cond-input', e => { this.condition = e.target.value; evaluateGraph(); });
+                bind('.prompt-input', e => { this.prompt = e.target.value; evaluateGraph(); });
+                const sel = this.element.querySelector('.syn-select');
+                if (sel) sel.addEventListener('change', e => { this.receiverAi = parseInt(e.target.value, 10); evaluateGraph(); });
+
+                const portOut = this.element.querySelector('.port-out');
+                if (portOut) {
+                    const startC = e => {
+                        e.stopPropagation(); e.preventDefault();
+                        const r = portOut.getBoundingClientRect(), vr = graphViewport.getBoundingClientRect();
+                        pendingWire = { fromNode: this, startX: r.left + r.width/2 - vr.left, startY: r.top + r.height/2 - vr.top, currentX: r.left + r.width/2 - vr.left, currentY: r.top + r.height/2 - vr.top };
+                        audio.playChime(4, 0.18, 'triangle');
+                    };
+                    portOut.addEventListener('mousedown', startC);
+                    portOut.addEventListener('touchstart', startC, { passive: false });
+                }
+
+                const portIn = this.element.querySelector('.port-in');
+                if (portIn) {
+                    const endC = e => {
+                        if (pendingWire && pendingWire.fromNode !== this) {
+                            e.stopPropagation();
+                            if (!connections.some(c => c.from === pendingWire.fromNode && c.to === this)) {
+                                const isSyn = pendingWire.fromNode.type === 'synapse' || this.type === 'synapse';
+                                connections.push({ from: pendingWire.fromNode, to: this, synapse: isSyn });
+                                audio.playChime(6, 0.3, 'sine');
+                                addLog(`${isSyn ? 'AI Синапс (==>)' : 'Канал (Ⱄ➔)'}: ${pendingWire.fromNode.id} → ${this.id}`, isSyn ? 'syn' : 'ok');
+                            }
+                            pendingWire = null; evaluateGraph();
+                        }
+                    };
+                    portIn.addEventListener('mouseup', endC);
+                    portIn.addEventListener('touchend', endC);
+                }
+
+                let dragging = false, off = { x: 0, y: 0 };
+                const sDrag = e => {
+                    if (e.target.classList.contains('port') || ['INPUT','SELECT','OPTION'].includes(e.target.tagName) || e.target.classList.contains('node-del')) return;
+                    dragging = true;
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    off.x = cx - this.x; off.y = cy - this.y; this.element.style.zIndex = 30;
+                };
+                const dDrag = e => {
+                    if (!dragging) return;
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    this.x = cx - off.x; this.y = cy - off.y;
+                    this.element.style.left = this.x + 'px'; this.element.style.top = this.y + 'px';
+                };
+                const eDrag = () => { if (dragging) { dragging = false; this.element.style.zIndex = 20; } };
+                this.element.addEventListener('mousedown', sDrag);
+                window.addEventListener('mousemove', dDrag);
+                window.addEventListener('mouseup', eDrag);
+                this.element.addEventListener('touchstart', sDrag, { passive: true });
+                window.addEventListener('touchmove', dDrag, { passive: true });
+                window.addEventListener('touchend', eDrag);
+            }
+        }
+
+        graphViewport.addEventListener('mousemove', e => {
+            if (pendingWire) { const vr = graphViewport.getBoundingClientRect(); pendingWire.currentX = e.clientX - vr.left; pendingWire.currentY = e.clientY - vr.top; }
+        });
+        window.addEventListener('mouseup', () => { pendingWire = null; });
+        window.addEventListener('touchend', () => { pendingWire = null; });
+
+        function updateNodeDisplay(node, text, blocked = false) {
+            const el = node.element.querySelector('.node-value-display');
+            if (el) { el.textContent = text; el.title = text; el.classList.toggle('blocked', blocked); }
+        }
+        function removeNode(id) {
+            const idx = nodes.findIndex(n => n.id === id);
+            if (idx !== -1) {
+                nodes[idx].element.remove(); nodes.splice(idx, 1);
+                connections = connections.filter(c => c.from.id !== id && c.to.id !== id);
+                evaluateGraph();
+            }
+        }
+        function addNode(type, x, y, opts = {}, silent = false) {
+            const n = new GraphNode(type, x, y, opts); nodes.push(n);
+            if (!silent) { audio.playChime(3, 0.2, 'sine'); evaluateGraph(); }
+            return n;
+        }
+
+        /* ==========================================================================
+           TRI-SCRIPT CODE GENERATOR (Glagolitic / Cyrillic ЯАRc / Canonical YARc)
+           ========================================================================== */
+        function generateSource(mode) {
+            const kw = {
+                sacred:   { mod: 'Ⰰ', az: 'Ⰰ', z: 'Ⰶ', v: 'Ⰲ', t: 'Ⱅ', d: 'Ⰴ', m: 'Ⰿ', s: 'Ⱏ', g: 'Ⰳ', arc: 'Ⱄ➔', syn: '==>' },
+                cyrillic: { mod: 'ядро', az: 'ядро', z: 'живете', v: 'веди', t: 'твърдо', d: 'добро', m: 'мислите', s: 'синтез', g: 'глаголи', arc: '--[arc]-->', syn: '==>' },
+                canon:    { mod: 'yarc', az: 'az', z: 'zhivete', v: 'vede', t: 'tvrdo', d: 'dobro', m: 'mislite', s: 'synapse', g: 'glagoli', arc: '--[arc]-->', syn: '==>' }
+            }[mode];
+
+            let lines = [`${kw.mod} ${currentModuleName} {`];
+            nodes.forEach(n => {
+                if (n.type === 'az') lines.push(`    ${kw.az} ${n.id} = ${n.inputVal};`);
+                else if (n.type === 'zhivete') lines.push(`    ${kw.z} ${n.id} = ${n.inputVal};`);
+                else if (n.type === 'vedi') {
+                    const pr = (n.tvrdo || '').trim() ? ` ${kw.t} (${n.tvrdo.trim()})` : '';
+                    lines.push(`    ${kw.v} ${n.id}(x)${pr} => ${(n.formula || 'x').trim()};`);
+                } else if (n.type === 'synapse') {
+                    const sHex = '0x' + n.senderAi.toString(16).toUpperCase().padStart(8, '0');
+                    const rHex = '0x' + n.receiverAi.toString(16).toUpperCase().padStart(8, '0');
+                    lines.push(`    ${kw.s} ${n.id}(x) [${sHex} -> ${rHex}] => ${(n.formula || 'x').trim()};`);
+                } else if (n.type === 'dobro') {
+                    lines.push(`    ${kw.d} ${n.id}(x) => ${(n.condition || 'true').trim()};`);
+                } else if (n.type === 'mislite') {
+                    lines.push(`    ${kw.m} ${n.id}(x) => "${(n.prompt || 'хармония').replace(/"/g, '\\"')}";`);
+                } else if (n.type === 'glagoli') {
+                    lines.push(`    ${kw.g} ${n.id}(x);`);
+                }
+            });
+            if (connections.length) {
+                lines.push('');
+                connections.forEach(c => {
+                    const isSyn = c.synapse || c.from.type === 'synapse' || c.to.type === 'synapse';
+                    lines.push(`    ${c.from.id} ${isSyn ? kw.syn : kw.arc} ${c.to.id};`);
+                });
+            }
+            lines.push('}');
+            return lines.join('\n');
+        }
+
+        /* ==========================================================================
+           WIRE ANIMATION & WASM EVALUATION
+           ========================================================================== */
+        let particleOffset = 0;
+        function animateWires() {
+            wireCtx.clearRect(0, 0, wireCanvas.width, wireCanvas.height);
+            particleOffset = (particleOffset + (lastCompileOk ? 1.45 : 0.25)) % 100;
+            const vr = graphViewport.getBoundingClientRect();
+
+            connections.forEach(c => {
+                const fp = c.from.element.querySelector('.port-out');
+                const tp = c.to.element.querySelector('.port-in');
+                if (!fp || !tp) return;
+                const rf = fp.getBoundingClientRect(), rt = tp.getBoundingClientRect();
+                const x1 = rf.left + rf.width/2 - vr.left, y1 = rf.top + rf.height/2 - vr.top;
+                const x2 = rt.left + rt.width/2 - vr.left, y2 = rt.top + rt.height/2 - vr.top;
+                const dx = Math.abs(x2 - x1) * 0.5;
+                const isSyn = c.synapse || c.from.type === 'synapse' || c.to.type === 'synapse';
+
+                wireCtx.beginPath();
+                wireCtx.moveTo(x1, y1);
+                wireCtx.bezierCurveTo(x1 + dx, y1, x2 - dx, y2, x2, y2);
+                wireCtx.strokeStyle = !lastCompileOk ? 'rgba(255,71,114,0.55)' : (isSyn ? 'rgba(192,38,255,0.7)' : 'rgba(245,197,66,0.45)');
+                wireCtx.lineWidth = isSyn ? 4 : 2.8;
+                wireCtx.stroke();
+
+                const drawDot = (phase, col) => {
+                    const t = ((particleOffset + phase) % 100) / 100;
+                    const px = Math.pow(1-t,3)*x1 + 3*Math.pow(1-t,2)*t*(x1+dx) + 3*(1-t)*Math.pow(t,2)*(x2-dx) + Math.pow(t,3)*x2;
+                    const py = Math.pow(1-t,3)*y1 + 3*Math.pow(1-t,2)*t*y1 + 3*(1-t)*Math.pow(t,2)*y2 + Math.pow(t,3)*y2;
+                    wireCtx.beginPath(); wireCtx.arc(px, py, isSyn ? 4.5 : 3.8, 0, Math.PI*2);
+                    wireCtx.fillStyle = col; wireCtx.shadowColor = col; wireCtx.shadowBlur = 11; wireCtx.fill(); wireCtx.shadowBlur = 0;
+                };
+                drawDot(0, !lastCompileOk ? '#ff4772' : (isSyn ? '#e49bff' : '#00f0ff'));
+                if (isSyn && lastCompileOk) drawDot(50, '#00f0ff');
+            });
+
+            if (pendingWire) {
+                wireCtx.beginPath(); wireCtx.moveTo(pendingWire.startX, pendingWire.startY);
+                wireCtx.lineTo(pendingWire.currentX, pendingWire.currentY);
+                wireCtx.strokeStyle = '#00f0ff'; wireCtx.lineWidth = 2; wireCtx.setLineDash([6,6]); wireCtx.stroke(); wireCtx.setLineDash([]);
+            }
+            requestAnimationFrame(animateWires);
+        }
+        requestAnimationFrame(animateWires);
+
+        function evaluateGraph(playSound = false) {
+            const pill = document.getElementById('wasmStatusPill');
+            const pillTxt = document.getElementById('wasmStatusText');
+            const banner = document.getElementById('failClosedBanner');
+
+            nodes.forEach(n => { n.element.classList.remove('active-eval', 'tvrdo-error'); });
+            document.getElementById('nodeCount').textContent = `${nodes.length} Възела · ${connections.length} Канала`;
+
+            const src = generateSource('sacred');
+            if (!YarcWasm.ready) { syncCodeEditor(); return; }
+
+            const res = YarcWasm.evalSource(src);
+            if (res.ok) {
+                lastCompileOk = true;
+                lastFinalResult = typeof res.final_result === 'number' ? res.final_result : 0;
+                lastGirJson = JSON.stringify(res.gir, null, 2);
+                banner.classList.remove('visible');
+                pill.className = 'wasm-pill';
+                pillTxt.textContent = `✔ yarc_core.wasm · ${res.instructions} инстр. · Гем:${res.gir.gematria_checksum} · Ⱅ:${res.gir.tvrdo_proofs_verified} · Ⱏ:${res.gir.ai_synapses}`;
+
+                const vals = res.node_values || {};
+                nodes.forEach(n => {
+                    if (n.id in vals) {
+                        const raw = vals[n.id];
+                        let label = String(raw);
+                        if (n.type === 'dobro' && typeof raw === 'number') label = `Ⰴ(${raw})`;
+                        else if (n.type === 'synapse' && typeof raw === 'number') label = `Ⱏ 128B → ${raw}`;
+                        else if (n.type === 'glagoli' && typeof raw === 'number') label = `★ ${raw} (${res.harmonic_hz} Hz)`;
+                        updateNodeDisplay(n, label, false);
+                        n.element.classList.add('active-eval');
+                    }
+                });
+                if (playSound) audio.playFreq(res.harmonic_hz || 432, 0.35, 'sine');
+            } else {
+                lastCompileOk = false;
+                lastGirJson = JSON.stringify({ status: 'FAIL_CLOSED_REJECTED', error: res.error }, null, 2);
+                pill.className = 'wasm-pill fail-closed';
+                pillTxt.textContent = `✖ FAIL-CLOSED [Ⱅ БЛОКИРАНО]`;
+                banner.textContent = `🛡 RUST yarc_core.wasm ЗАЩИТА: ${res.error}`;
+                banner.classList.add('visible');
+                nodes.forEach(n => {
+                    const hit = res.error && res.error.includes(`'${n.id}'`);
+                    if (hit || n.type === 'vedi' || n.type === 'glagoli' || n.type === 'synapse') {
+                        if (hit) n.element.classList.add('tvrdo-error');
+                        updateNodeDisplay(n, '✖ БЛОКИРАНО (Ⱅ)', true);
+                    }
+                });
+                if (playSound) audio.playFreq(216, 0.45, 'sawtooth');
+                addLog(`FAIL-CLOSED: ${res.error}`, 'err');
+            }
+            syncCodeEditor();
+        }
+
+        /* ==========================================================================
+           TABS & LOGS
+           ========================================================================== */
+        let activeTab = 'sacred';
+        const codeEditor = document.getElementById('codeEditor');
+        function setTab(t) {
+            activeTab = t;
+            ['tabSacred','tabCyrillic','tabCanon','tabGir'].forEach(id => document.getElementById(id).classList.remove('active'));
+            document.getElementById({ sacred:'tabSacred', cyrillic:'tabCyrillic', canon:'tabCanon', gir:'tabGir' }[t]).classList.add('active');
+            syncCodeEditor();
+        }
+        document.getElementById('tabSacred').addEventListener('click', () => setTab('sacred'));
+        document.getElementById('tabCyrillic').addEventListener('click', () => setTab('cyrillic'));
+        document.getElementById('tabCanon').addEventListener('click', () => setTab('canon'));
+        document.getElementById('tabGir').addEventListener('click', () => setTab('gir'));
+
+        function highlight(raw) {
+            return escapeHtml(raw)
+                .replace(/(&quot;[^&]*?&quot;|"[^"]*?")/g, '<span class="code-string">$1</span>')
+                .replace(/(==&gt;|Ⱏ|\b(синтез|synapse)\b)/g, '<span class="code-synapse">$1</span>')
+                .replace(/([ⰀⰁⰂⰃⰄⰅⰆⰈⰉⰏⰒⰔⰕⰖⰗ]➔?|--\[arc\]-->|\b(ядро|веди|твърдо|добро|глаголи|мислите|живете|покой|yarc|az|vede|tvrdo|dobro|glagoli|mislite|zhivete|pokoi)\b)/g, '<span class="code-keyword">$1</span>');
+        }
+
+        function syncCodeEditor() {
+            if (activeTab === 'gir') {
+                codeEditor.innerHTML = `<span class="code-comment">// YARc-GIR/2.0 — директно от Rust yarc_core.wasm (64B ArcFrame / 128B ArcSynapse)</span>\n\n` + escapeHtml(lastGirJson || '{}');
+            } else {
+                const labels = {
+                    sacred: '// ЯАRc / YAARc™ v3.0 — Сакрален Глаголически запис (.yarc)',
+                    cyrillic: '// ЯАRc v3.0 — Чист Кирилски запис (.яарц)',
+                    canon: '// YARc v3.0 — Каноничен Международен ASCII запис (.yarc)'
+                };
+                codeEditor.innerHTML = `<span class="code-comment">${labels[activeTab]}</span>\n\n` + highlight(generateSource(activeTab));
+            }
+        }
+
+        function addLog(msg, type = 'info') {
+            const logs = document.getElementById('consoleLogs');
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString()}]</span> <span class="log-msg-${type}">${escapeHtml(msg)}</span>`;
+            logs.appendChild(div);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        /* ==========================================================================
+           PRESETS & BUTTONS
+           ========================================================================== */
+        function clearGraph() { nodes.forEach(n => n.element.remove()); nodes = []; connections = []; nextNodeId = 1; }
+
+        function loadPresetAiSwarm() {
+            clearGraph(); currentModuleName = 'AI_Рояк_Мост';
+            const n1 = addNode('az', 25, 110, { id: 'импулс_spw01', value: 72 }, true);
+            const n2 = addNode('vedi', 265, 85, { id: 'калибрация', formula: 'x * 1.05 + 2', tvrdo: 'x > 30 && x < 220' }, true);
+            const n3 = addNode('synapse', 515, 75, { id: 'синапс_възел_б', receiverAi: 0x1C470002, formula: 'x * 0.98 + 0.5' }, true);
+            const n4 = addNode('dobro', 265, 290, { id: 'консенсус_рояк', condition: 'x > 45' }, true);
+            const n5 = addNode('glagoli', 515, 290, { id: 'дисплей_ламели' }, true);
+            connections.push(
+                { from: n1, to: n2, synapse: false },
+                { from: n2, to: n3, synapse: true },
+                { from: n3, to: n4, synapse: true },
+                { from: n4, to: n5, synapse: false }
+            );
+            evaluateGraph(true);
+            addLog('Зареден AI↔AI Синаптичен Мост: Node_Alpha ══► Node_Beta (128B ArcSynapse)!', 'syn');
+        }
+
+        function loadPresetSpw01() {
+            clearGraph(); currentModuleName = 'SPW01_Накитник';
+            const n1 = addNode('az', 25, 110, { id: 'сензор_пулс', value: 72 }, true);
+            const n2 = addNode('vedi', 265, 85, { id: 'филтър_сигнал', formula: 'x * 1.05 + 2', tvrdo: 'x > 30 && x < 220' }, true);
+            const n3 = addNode('synapse', 515, 85, { id: 'към_lm_studio', receiverAi: 0x10CA0003, formula: 'x' }, true);
+            const n4 = addNode('glagoli', 515, 275, { id: 'сапфир_ламели' }, true);
+            connections.push({ from: n1, to: n2, synapse: false }, { from: n2, to: n3, synapse: true }, { from: n3, to: n4, synapse: true });
+            evaluateGraph(true);
+            addLog('Зареден профил: ⚡ SPW-01 Накитник → LM Studio (qwen3.8)!', 'sacred');
+        }
+
+        function loadPresetFailClosed() {
+            clearGraph(); currentModuleName = 'Precision_Synthesis_Защита';
+            const n1 = addNode('az', 40, 140, { id: 'атомен_импулс', value: -15 }, true);
+            const n2 = addNode('vedi', 295, 115, { id: 'синтез_графен', formula: 'x * 0.1', tvrdo: 'x > 0 && x <= 100' }, true);
+            const n3 = addNode('glagoli', 550, 140, { id: 'stm_глава' }, true);
+            connections.push({ from: n1, to: n2, synapse: false }, { from: n2, to: n3, synapse: false });
+            evaluateGraph(true);
+            addLog('Тест Ⱅ Тврьдо: Промени -15 на +48, за да отключиш синтеза!', 'pulse');
+        }
+
+        function loadPresetClassic() {
+            clearGraph(); currentModuleName = 'ПотокЖивот';
+            const n1 = addNode('az', 35, 100, { id: 'node_1', value: 21 }, true);
+            const n2 = addNode('vedi', 280, 85, { id: 'node_2', formula: 'x * 2 + 7', tvrdo: 'x > 0' }, true);
+            const n3 = addNode('dobro', 530, 65, { id: 'node_3', condition: 'x > 30' }, true);
+            const n4 = addNode('glagoli', 530, 230, { id: 'node_4' }, true);
+            connections.push({ from: n1, to: n2 }, { from: n2, to: n3 }, { from: n2, to: n4 });
+            evaluateGraph(true);
+            addLog('Зареден класически сценарий: Ⰰ ПотокЖивот', 'sacred');
+        }
+
+        document.getElementById('btnSpawnDrawn').addEventListener('click', () => {
+            addNode(currentRecognized.type, 160 + Math.random()*220, 100 + Math.random()*180);
+        });
+        document.querySelectorAll('.glyph-btn').forEach(b => b.addEventListener('click', () => {
+            addNode(b.getAttribute('data-type'), 70 + Math.random()*260, 85 + Math.random()*220);
+        }));
+        document.getElementById('btnAudioToggle').addEventListener('click', () => {
+            audio.enabled = !audio.enabled;
+            document.getElementById('audioStatus').textContent = audio.enabled ? 'ВКЛ' : 'ИЗКЛ';
+        });
+        document.getElementById('btnRunGraph').addEventListener('click', () => evaluateGraph(true));
+        document.getElementById('btnSendSynapse').addEventListener('click', sendLiveSynapseToBridge);
+        document.getElementById('bridgeStatusPill').addEventListener('click', () => checkBridgeHealth(true));
+        document.getElementById('btnPresetAiSwarm').addEventListener('click', loadPresetAiSwarm);
+        document.getElementById('btnPresetSpw').addEventListener('click', loadPresetSpw01);
+        document.getElementById('btnPresetFailClosed').addEventListener('click', loadPresetFailClosed);
+        document.getElementById('btnPresetClassic').addEventListener('click', loadPresetClassic);
+        document.getElementById('btnResetGraph').addEventListener('click', () => { clearGraph(); evaluateGraph(false); });
+
+        let pulseTimer = null;
+        document.getElementById('btnAutoPulse').addEventListener('click', e => {
+            const btn = e.currentTarget;
+            if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; btn.classList.remove('btn-active'); }
+            else {
+                btn.classList.add('btn-active');
+                pulseTimer = setInterval(() => {
+                    nodes.filter(n => n.type === 'az' || n.type === 'zhivete').forEach(s => {
+                        s.inputVal = Math.round((s.inputVal + Math.sin(Date.now()/1000)*2 + 1)*10)/10;
+                        const inp = s.element.querySelector('.val-input'); if (inp) inp.value = s.inputVal;
+                    });
+                    evaluateGraph(true);
+                }, 1000);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await YarcWasm.init();
+            loadPresetAiSwarm();
+            checkBridgeHealth(false);
+        });
+    </script>
+</body>
+</html>

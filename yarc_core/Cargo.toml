@@ -1,0 +1,30 @@
+[package]
+name = "yarc_core"
+version = "1.0.0"
+edition = "2021"
+authors = ["tekifuto · DYNKV Studio <contact@dynkv.com>"]
+description = "ЯАRc / YARc (yarcc + yarc-bridge) — Ultra-Fast Sacred-Geometric Language, Zero-Copy Universal Bridge & Live AI-to-AI ArcSynapse Daemon"
+license = "Proprietary"
+
+[lib]
+name = "yarc_core"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "yarcc"
+path = "src/main.rs"
+
+[[bin]]
+name = "yarc-bridge"
+path = "src/bin/yarc_bridge.rs"
+
+[dependencies]
+# 100% Zero-Dependency Systems Core (Windows / Linux / TPe'S / Wasm32)
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

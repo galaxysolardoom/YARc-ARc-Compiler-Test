@@ -1,0 +1,12 @@
+target/
+**/target/
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+__pycache__/
+*.pyc
+.venv/
+.env
+*.safetensors
